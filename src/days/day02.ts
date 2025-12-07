@@ -25,24 +25,61 @@ function isWithinRanges(value: number, ranges: Range[]): boolean {
   return ranges.some((range) => value >= range.start && value <= range.end);
 }
 
-// An "invalid ID" is any number made by taking some digits and writing them
-// twice in a row (AA). Instead of scanning every number in the ranges, we
-// generate every possible AA number up to 10 digits (safe in JS number range),
-// then see if it falls inside any of the ranges.
+// Build every number formed by repeating a base digit-string multiple times.
+// We cap at 10 digits because the puzzle inputs stay within safe JS integers.
+function generateRepeatedNumbers(maxDigits: number, minRepeats = 2): number[] {
+  const values = new Set<number>();
+
+  for (let baseLen = 1; baseLen <= maxDigits; baseLen++) {
+    const maxRepeats = Math.floor(maxDigits / baseLen);
+    if (maxRepeats < minRepeats) continue;
+
+    const factor = 10 ** (baseLen - 1);
+    const minPrefix = factor; // no leading zeros
+    const maxPrefix = factor * 10 - 1;
+
+    for (let prefix = minPrefix; prefix <= maxPrefix; prefix++) {
+      const base = prefix.toString();
+      for (let repeat = minRepeats; repeat <= maxRepeats; repeat++) {
+        const combined = base.repeat(repeat);
+        if (combined.length > maxDigits) break;
+        values.add(Number.parseInt(combined, 10));
+      }
+    }
+  }
+
+  return [...values];
+}
+
+// Part 1: only the AA pattern (repeat exactly twice).
 function sumInvalidIds(ranges: Range[]): number {
   let total = 0;
 
-  // Generate all repeated-digit numbers up to 10 digits (since inputs stay within Number safe range).
-  for (let halfLength = 1; halfLength <= 5; halfLength++) {
-    const factor = 10 ** halfLength;
-    const minPrefix = factor / 10; // 10^(halfLength-1)
-    const maxPrefix = factor - 1;
+  const candidates = generateRepeatedNumbers(10, 2).filter((value) => {
+    const str = value.toString();
+    // Keep only "exactly twice" patterns: even length and halves match.
+    if (str.length % 2 !== 0) return false;
+    const mid = str.length / 2;
+    return str.slice(0, mid) === str.slice(mid);
+  });
 
-    for (let prefix = minPrefix; prefix <= maxPrefix; prefix++) {
-      const candidate = prefix * (factor + 1); // e.g., 123 -> 123123
-      if (isWithinRanges(candidate, ranges)) {
-        total += candidate;
-      }
+  for (const candidate of candidates) {
+    if (isWithinRanges(candidate, ranges)) {
+      total += candidate;
+    }
+  }
+
+  return total;
+}
+
+// Part 2: any pattern repeated 2+ times.
+function sumInvalidIdsRepeated(ranges: Range[]): number {
+  let total = 0;
+  const candidates = generateRepeatedNumbers(10, 2);
+
+  for (const candidate of candidates) {
+    if (isWithinRanges(candidate, ranges)) {
+      total += candidate;
     }
   }
 
@@ -55,8 +92,9 @@ export const day02: Day = {
     const ranges = parseRanges(input);
     return sumInvalidIds(ranges);
   },
-  part2(_input: string): number {
-    throw new Error("Part 2 not implemented yet.");
+  part2(input: string): number {
+    const ranges = parseRanges(input);
+    return sumInvalidIdsRepeated(ranges);
   },
 };
 

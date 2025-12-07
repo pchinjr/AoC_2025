@@ -12,6 +12,7 @@ Deno.test("day02 part1 sums invalid IDs", () => {
   assertEquals(result, 1227775554);
 });
 
-Deno.test("day02 part2 placeholder throws", () => {
-  assertThrows(() => day02.part2(example), Error, "Part 2 not implemented yet.");
+Deno.test("day02 part2 sums invalid IDs with any repeats", () => {
+  const result = day02.part2(example);
+  assertEquals(result, 4174379265);
 });

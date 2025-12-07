@@ -84,14 +84,87 @@ function evaluateWorksheet(lines: string[]): bigint {
   return total;
 }
 
+// Part 2 reads each problem right-to-left, treating each column as a digit
+// where the top row is the most significant digit. We reuse the slice finder,
+// but when building numbers we read digits top-to-bottom per column, and the
+// least significant digit is closest to the operator row.
+function evaluateWorksheetReversed(lines: string[]): bigint {
+  const rows = lines.length;
+  if (rows < 2) throw new Error("Expected at least one numbers row and one operator row");
+  const opRowIndex = rows - 1;
+  const maxLen = Math.max(...lines.map((l) => l.length));
+  const padded = lines.map((l) => l.padEnd(maxLen, " "));
+
+  const slices: Array<{ start: number; end: number }> = [];
+  let c = maxLen - 1;
+  while (c >= 0) {
+    let isBlank = true;
+    while (c >= 0) {
+      isBlank = true;
+      for (let r = 0; r < rows; r++) {
+        if (padded[r][c] !== " ") {
+          isBlank = false;
+          break;
+        }
+      }
+      if (!isBlank) break;
+      c--;
+    }
+    if (c < 0) break;
+    const end = c;
+    while (c >= 0) {
+      isBlank = true;
+      for (let r = 0; r < rows; r++) {
+        if (padded[r][c] !== " ") {
+          isBlank = false;
+          break;
+        }
+      }
+      if (isBlank) break;
+      c--;
+    }
+    const start = c + 1;
+    slices.push({ start, end });
+  }
+
+  let total = 0n;
+
+  for (const slice of slices) {
+    const numbers: bigint[] = [];
+    // Walk columns inside the slice from right to left (top digit at the top row).
+    for (let col = slice.end; col >= slice.start; col--) {
+      let digits = "";
+      for (let r = 0; r < opRowIndex; r++) {
+        const ch = padded[r][col];
+        if (ch !== " ") digits += ch;
+      }
+      if (digits.length > 0) numbers.push(BigInt(digits));
+    }
+
+    if (numbers.length === 0) continue;
+
+    const opChunk = padded[opRowIndex].slice(slice.start, slice.end + 1);
+    const op = opChunk.includes("*") ? "*" : opChunk.includes("+") ? "+" : "";
+    if (!op) throw new Error(`Missing operator in slice ${slice.start}-${slice.end}`);
+
+    const result = op === "+"
+      ? numbers.reduce((sum, v) => sum + v, 0n)
+      : numbers.reduce((prod, v) => prod * v, 1n);
+    total += result;
+  }
+
+  return total;
+}
+
 export const day06: Day = {
   day: 6,
   part1(input: string): bigint {
     const lines = input.split("\n").filter((line) => line.trimEnd().length > 0);
     return evaluateWorksheet(lines);
   },
-  part2(_input: string): bigint {
-    throw new Error("Part 2 not implemented yet.");
+  part2(input: string): bigint {
+    const lines = input.split("\n").filter((line) => line.trimEnd().length > 0);
+    return evaluateWorksheetReversed(lines);
   },
 };
 

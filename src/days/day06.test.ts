@@ -13,6 +13,7 @@ Deno.test("day06 part1 sums worksheet answers", () => {
   assertEquals(result, 4277556n);
 });
 
-Deno.test("day06 part2 placeholder throws", () => {
-  assertThrows(() => day06.part2(sample), Error, "Part 2 not implemented yet.");
+Deno.test("day06 part2 sums reversed worksheet answers", () => {
+  const result = day06.part2(sample);
+  assertEquals(result, 3263827n);
 });

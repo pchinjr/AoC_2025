@@ -13,6 +13,7 @@ Deno.test("day03 part1 sums max pair per bank", () => {
   assertEquals(result, 357);
 });
 
-Deno.test("day03 part2 placeholder throws", () => {
-  assertThrows(() => day03.part2(sample), Error, "Part 2 not implemented yet.");
+Deno.test("day03 part2 sums max 12-digit per bank", () => {
+  const result = day03.part2(sample);
+  assertEquals(result, 3121910778619);
 });

@@ -1,28 +1,35 @@
 import type { Day } from "../types.ts";
 
-// For each bank (a line of digits), we need the biggest two-digit number
-// we can make by picking two digits in order from left to right. Think of
-// it like picking the best "tens" digit we have seen so far, then pairing it
-// with the best "ones" digit that comes after it.
-function maxPairValue(line: string): number {
-  let best = -1;
-  let bestTens = -1;
+// Pick the lexicographically largest subsequence of exactly `count` digits
+// while keeping the original order. This is the same as the classic "max
+// subsequence" / "make the largest number" problem solved with a monotonic
+// stack: whenever we see a bigger digit and still have drops available, we
+// pop smaller digits from the stack to make room for it.
+function maxDigits(line: string, count: number): string {
+  const digits = line.trim();
+  const toDrop = digits.length - count;
+  if (toDrop < 0) throw new Error("Not enough digits in bank");
 
-  for (const ch of line.trim()) {
-    const digit = ch.charCodeAt(0) - 48; // faster than parseInt for single digit
-    if (digit < 0 || digit > 9) continue;
+  const stack: string[] = [];
+  let drop = toDrop;
 
-    if (bestTens >= 0) {
-      best = Math.max(best, bestTens * 10 + digit);
+  for (const ch of digits) {
+    if (ch < "0" || ch > "9") continue;
+
+    while (drop > 0 && stack.length > 0 && stack[stack.length - 1] < ch) {
+      stack.pop();
+      drop--;
     }
 
-    // Keep the largest digit we've seen so far for the tens place.
-    if (digit > bestTens) {
-      bestTens = digit;
+    if (stack.length < count) {
+      stack.push(ch);
+    } else {
+      // Already have enough digits; skipping this one consumes a drop.
+      drop--;
     }
   }
 
-  return best;
+  return stack.slice(0, count).join("");
 }
 
 function solvePart1(input: string): number {
@@ -30,7 +37,15 @@ function solvePart1(input: string): number {
     .trim()
     .split("\n")
     .filter(Boolean)
-    .reduce((sum, line) => sum + maxPairValue(line), 0);
+    .reduce((sum, line) => sum + Number.parseInt(maxDigits(line, 2), 10), 0);
+}
+
+function solvePart2(input: string): number {
+  return input
+    .trim()
+    .split("\n")
+    .filter(Boolean)
+    .reduce((sum, line) => sum + Number.parseInt(maxDigits(line, 12), 10), 0);
 }
 
 export const day03: Day = {
@@ -38,8 +53,8 @@ export const day03: Day = {
   part1(input: string): number {
     return solvePart1(input);
   },
-  part2(_input: string): number {
-    throw new Error("Part 2 not implemented yet.");
+  part2(input: string): number {
+    return solvePart2(input);
   },
 };
 

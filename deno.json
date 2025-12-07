@@ -1,0 +1,18 @@
+{
+  "tasks": {
+    "day": "deno run -A src/main.ts",
+    "fmt": "deno fmt",
+    "lint": "deno lint",
+    "test": "deno test"
+  },
+  "fmt": {
+    "exclude": [
+      "inputs"
+    ]
+  },
+  "lint": {
+    "exclude": [
+      "inputs"
+    ]
+  }
+}

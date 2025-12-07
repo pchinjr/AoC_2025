@@ -25,6 +25,7 @@ Deno.test("day07 part1 counts total splits", () => {
   assertEquals(result, 21);
 });
 
-Deno.test("day07 part2 placeholder throws", () => {
-  assertThrows(() => day07.part2(sample), Error, "Part 2 not implemented yet.");
+Deno.test("day07 part2 counts total timelines", () => {
+  const result = day07.part2(sample);
+  assertEquals(result, 40n);
 });

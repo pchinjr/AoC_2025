@@ -57,14 +57,64 @@ function countSplits(grid: string[], start: Point): number {
   return splits;
 }
 
+// Part 2: count how many timelines exist if a single particle "takes both"
+// paths. This is just like flowing water: every column on a row holds some
+// number of timelines. When we step to the next row, we split the count if we
+// see a splitter, otherwise we keep it together. If a split would leave the
+// grid, that timeline exits immediately and still counts.
+function countTimelines(grid: string[], start: Point): bigint {
+  const rows = grid.length;
+  const cols = grid.reduce((m, row) => Math.max(m, row.length), 0);
+
+  let exitCount = 0n;
+  let frontier = new Map<number, bigint>([[start.c, 1n]]); // col -> timelines
+
+  for (let r = start.r; r < rows; r++) {
+    const next = new Map<number, bigint>();
+    for (const [c, ways] of frontier) {
+      const nr = r + 1;
+      if (nr >= rows) {
+        exitCount += ways;
+        continue;
+      }
+      const cell = grid[nr][c] ?? ".";
+      if (cell === "^") {
+        // Split timelines into left and right children.
+        const left = c - 1;
+        const right = c + 1;
+        if (left >= 0) {
+          next.set(left, (next.get(left) ?? 0n) + ways);
+        } else {
+          exitCount += ways;
+        }
+        if (right < cols) {
+          next.set(right, (next.get(right) ?? 0n) + ways);
+        } else {
+          exitCount += ways;
+        }
+      } else {
+        // Keep going straight down.
+        next.set(c, (next.get(c) ?? 0n) + ways);
+      }
+    }
+    frontier = next;
+    if (frontier.size === 0) break;
+  }
+
+  // Whatever is still in the grid exits after the last row.
+  for (const ways of frontier.values()) exitCount += ways;
+  return exitCount;
+}
+
 export const day07: Day = {
   day: 7,
   part1(input: string): number {
     const { grid, start } = parseGrid(input);
     return countSplits(grid, start);
   },
-  part2(_input: string): number {
-    throw new Error("Part 2 not implemented yet.");
+  part2(input: string): bigint {
+    const { grid, start } = parseGrid(input);
+    return countTimelines(grid, start);
   },
 };
 

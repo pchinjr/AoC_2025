@@ -20,6 +20,7 @@ Deno.test("day05 part1 counts fresh ingredients", () => {
   assertEquals(result, 3);
 });
 
-Deno.test("day05 part2 placeholder throws", () => {
-  assertThrows(() => day05.part2(sample), Error, "Part 2 not implemented yet.");
+Deno.test("day05 part2 counts total covered IDs", () => {
+  const result = day05.part2(sample);
+  assertEquals(result, 14n);
 });

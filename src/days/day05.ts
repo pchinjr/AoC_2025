@@ -1,6 +1,7 @@
 import type { Day } from "../types.ts";
 
 type Range = { start: number; end: number };
+type BigRange = { start: bigint; end: bigint };
 
 // Parse input into two sections: ranges, then ingredient IDs.
 // This is a classic "two blocks separated by a blank line" format.
@@ -29,6 +30,21 @@ function parseInput(input: string): { ranges: Range[]; ids: number[] } {
   return { ranges, ids };
 }
 
+// Parse only the range section as BigInt for part 2, so we can safely add
+// counts even when ranges span very large IDs.
+function parseRangesBig(rangeBlock: string): BigRange[] {
+  return rangeBlock
+    .trim()
+    .split("\n")
+    .filter(Boolean)
+    .map((line) => {
+      const [a, b] = line.split("-");
+      const start = BigInt(a);
+      const end = BigInt(b);
+      return start <= end ? { start, end } : { start: end, end: start };
+    });
+}
+
 // Count how many IDs fall inside at least one range. Conceptually, this is
 // checking if a value is in any interval. With modest input sizes, a simple
 // loop is easiest to read (more advanced data structures like interval trees
@@ -40,14 +56,39 @@ function countFresh(ranges: Range[], ids: number[]): number {
   }, 0);
 }
 
+// Part 2: count how many unique IDs are covered by any range. This is the
+// classic "merge overlapping intervals, then sum their lengths" pattern:
+// - Sort ranges by start
+// - Walk through, merging overlaps into a single combined range
+// - Add up (end - start + 1) for each merged range
+// BigInt keeps us safe from overflow when ranges are huge.
+function countCoveredIds(ranges: BigRange[]): bigint {
+  const sorted = [...ranges].sort((a, b) => (a.start < b.start ? -1 : a.start > b.start ? 1 : 0));
+  const merged: BigRange[] = [];
+
+  for (const range of sorted) {
+    const last = merged[merged.length - 1];
+    if (!last || range.start > last.end + 1n) {
+      merged.push({ ...range });
+    } else {
+      if (range.end > last.end) last.end = range.end;
+    }
+  }
+
+  return merged.reduce((total, r) => total + (r.end - r.start + 1n), 0n);
+}
+
 export const day05: Day = {
   day: 5,
   part1(input: string): number {
     const { ranges, ids } = parseInput(input);
     return countFresh(ranges, ids);
   },
-  part2(_input: string): number {
-    throw new Error("Part 2 not implemented yet.");
+  part2(input: string): bigint {
+    const [rangeBlock] = input.trim().split("\n\n");
+    if (!rangeBlock) throw new Error("Input missing ranges");
+    const ranges = parseRangesBig(rangeBlock);
+    return countCoveredIds(ranges);
   },
 };
 

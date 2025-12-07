@@ -5,6 +5,12 @@ import type { Day } from "../types.ts";
 // one column that is all spaces across every row. Within a problem slice, each
 // of the first three rows may contain a number (spaces + digits). The operator
 // row contains either '+' or '*'.
+//
+// Part 1 reading: left-to-right, each slice is one problem; inside a slice we
+// read full numbers per row and apply the operator.
+// Part 2 reading: right-to-left, each column acts like one digit; top row is
+// the most significant digit of that column's number. We still separate
+// problems by blank columns.
 function parseWorksheet(lines: string[]): { numbers: bigint[][]; ops: string[] } {
   const rows = lines.length;
   if (rows < 2) throw new Error("Expected at least one numbers row and one operator row");
@@ -13,6 +19,7 @@ function parseWorksheet(lines: string[]): { numbers: bigint[][]; ops: string[] }
   const padded = lines.map((l) => l.padEnd(maxLen, " "));
 
   // Identify contiguous column slices that contain any non-space char.
+  // Think of this as finding "problem islands" separated by fully blank columns.
   const slices: Array<{ start: number; end: number }> = [];
   let c = 0;
   while (c < maxLen) {
@@ -88,6 +95,8 @@ function evaluateWorksheet(lines: string[]): bigint {
 // where the top row is the most significant digit. We reuse the slice finder,
 // but when building numbers we read digits top-to-bottom per column, and the
 // least significant digit is closest to the operator row.
+// Mental model: imagine rotating your head 90 degrees so each column becomes
+// a vertical little number. A blank column still separates problems.
 function evaluateWorksheetReversed(lines: string[]): bigint {
   const rows = lines.length;
   if (rows < 2) throw new Error("Expected at least one numbers row and one operator row");
@@ -132,6 +141,7 @@ function evaluateWorksheetReversed(lines: string[]): bigint {
   for (const slice of slices) {
     const numbers: bigint[] = [];
     // Walk columns inside the slice from right to left (top digit at the top row).
+    // Each column yields one number by reading its digits top-to-bottom.
     for (let col = slice.end; col >= slice.start; col--) {
       let digits = "";
       for (let r = 0; r < opRowIndex; r++) {

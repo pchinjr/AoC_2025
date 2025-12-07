@@ -6,6 +6,9 @@ const OFFSETS = [
   [1, -1], [1, 0], [1, 1],
 ];
 
+// Think of the grid as an adjacency problem: each roll has up to 8 neighbors
+// (like a king moving in chess). A roll is "accessible" if it has fewer than
+// 4 neighbor rolls. We simply count how many rolls satisfy that rule.
 function countAccessible(grid: string[]): number {
   const rows = grid.length;
   const cols = grid[0]?.length ?? 0;
@@ -30,8 +33,9 @@ function countAccessible(grid: string[]): number {
   return accessible;
 }
 
-// Repeatedly remove accessible rolls. Track neighbor counts so we can decide
-// when a neighboring roll becomes newly accessible without rescanning the grid.
+// Repeatedly remove accessible rolls. This is like peeling an onion layer by
+// layer (or topological sorting): each time we remove a roll, its neighbors
+// lose one connection, which might make them accessible next.
 function removeAccessible(gridLines: string[]): number {
   const rows = gridLines.length;
   const cols = gridLines[0]?.length ?? 0;
@@ -40,7 +44,8 @@ function removeAccessible(gridLines: string[]): number {
     Array.from({ length: cols }, () => 0)
   );
 
-  // Precompute neighbor counts for all rolls.
+  // Precompute neighbor counts for all rolls. This is like building a degree
+  // table for nodes in a graph.
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cols; c++) {
       if (grid[r][c] !== "@") continue;
@@ -74,7 +79,8 @@ function removeAccessible(gridLines: string[]): number {
     grid[r][c] = "."; // remove roll
     removed++;
 
-    // Removing this roll reduces neighbor counts of adjacent rolls.
+    // Removing this roll reduces neighbor counts of adjacent rolls. If any
+    // neighbor drops below 4, it becomes newly accessible, so enqueue it.
     for (const [dr, dc] of OFFSETS) {
       const nr = r + dr;
       const nc = c + dc;

@@ -21,3 +21,8 @@ Bootstrapped workspace for solving Advent of Code 2025 puzzles with Deno.
 2. Register it in `src/days/mod.ts`.
 3. Save your puzzle input as `inputs/day02.txt` (or pass a custom path to the CLI).
 4. Add tests alongside the solver (see `src/days/day01.test.ts` for an example) and run `deno task test`.
+
+## Style and explanations
+
+- Each solver includes brief, plain-language comments aimed at learners (no heavy theory).
+- Tests live next to the solver for easy reference and verification.

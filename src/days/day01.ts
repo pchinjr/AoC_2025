@@ -31,6 +31,7 @@ function simulateEndHits(rotations: Rotation[], start: number): number {
 
   for (const rotation of rotations) {
     const delta = rotation.direction === "R" ? rotation.steps : -rotation.steps;
+    // Wrap into 0-99 even if we "step" backwards with a negative delta.
     position = ((position + delta) % modulo + modulo) % modulo;
     if (position === 0) hits += 1;
   }

@@ -1,10 +1,11 @@
 import type { Day } from "../types.ts";
 
 // Pick the lexicographically largest subsequence of exactly `count` digits
-// while keeping the original order. This is the same as the classic "max
-// subsequence" / "make the largest number" problem solved with a monotonic
-// stack: whenever we see a bigger digit and still have drops available, we
-// pop smaller digits from the stack to make room for it.
+// while keeping the original order. This uses a "monotonic stack" trick:
+// imagine building the answer left-to-right and throwing away smaller digits
+// whenever a bigger one arrives (as long as we are allowed to drop digits).
+// It is greedy, but still safe because any smaller digit to the left would
+// always make the final number worse than a larger digit that appears later.
 function maxDigits(line: string, count: number): string {
   const digits = line.trim();
   const toDrop = digits.length - count;
@@ -17,6 +18,7 @@ function maxDigits(line: string, count: number): string {
     if (ch < "0" || ch > "9") continue;
 
     while (drop > 0 && stack.length > 0 && stack[stack.length - 1] < ch) {
+      // Replace a smaller earlier digit with this larger one to improve the number.
       stack.pop();
       drop--;
     }

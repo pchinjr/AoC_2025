@@ -26,3 +26,13 @@ Bootstrapped workspace for solving Advent of Code 2025 puzzles with Deno.
 
 - Each solver includes brief, plain-language comments aimed at learners (no heavy theory).
 - Tests live next to the solver for easy reference and verification.
+
+## CS concepts by day (part 1 + part 2)
+
+- Day 01: modular arithmetic on a circular dial; counting crossings/endpoints efficiently without simulating every step.
+- Day 02: generating candidate numbers (pattern repetition) instead of brute-force search; merging intervals is noted for Part 2.
+- Day 03: greedy monotonic stack to pick the lexicographically largest subsequence of fixed length.
+- Day 04: grid neighbors as graph degrees; iterative "peeling" (like topological degree removal) to propagate accessibility.
+- Day 05: interval membership checks and interval merging to count covered IDs; BigInt for large counts.
+- Day 06: parsing column slices and reading in two directions; aggregation with BigInt to avoid overflow.
+- Day 07: frontier-based simulation on a grid; branching counts with many-worlds (DP over rows/columns with splitting).

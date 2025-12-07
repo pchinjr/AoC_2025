@@ -27,6 +27,13 @@ Bootstrapped workspace for solving Advent of Code 2025 puzzles with Deno.
 - Each solver includes brief, plain-language comments aimed at learners (no heavy theory).
 - Tests live next to the solver for easy reference and verification.
 
+## TypeScript and testing
+
+- Why TypeScript: we lean on static types for quick feedback (e.g., catching misuse of numbers vs strings) while keeping the syntax light enough for puzzle speed.
+- Runtime model: everything is standard Deno (no bundlers), so files can import each other with relative paths and run directly via `deno run`.
+- BigInt: used where puzzle counts can overflow normal numbers; outputs are formatted as plain strings in the CLI.
+- Tests: each `src/days/dayXX.test.ts` lives beside its solver and uses Deno's built-in `deno test` plus std asserts. Run all with `deno task test` or a single file with `deno test src/days/dayXX.test.ts`.
+
 ## CS concepts by day (part 1 + part 2)
 
 - Day 01: modular arithmetic on a circular dial; counting crossings/endpoints efficiently without simulating every step.

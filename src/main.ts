@@ -11,6 +11,13 @@ function usage(): never {
   Deno.exit(1);
 }
 
+// Some days return BigInt to stay safe with huge numbers. Convert everything
+// to a plain string for display so results look clean (BigInt prints with an "n").
+function formatResult(value: unknown): string {
+  if (typeof value === "bigint") return value.toString();
+  return String(value);
+}
+
 const [dayArg, inputArg] = Deno.args;
 if (!dayArg) usage();
 
@@ -27,9 +34,9 @@ const inputPath = inputArg ?? `inputs/day${padDay(dayNumber)}.txt`;
 const input = await readInput(inputPath);
 
 console.log(`Day ${padDay(dayNumber)} (${inputPath})`);
-console.log("Part 1:", daySolver.part1(input));
+console.log("Part 1:", formatResult(daySolver.part1(input)));
 try {
-  console.log("Part 2:", daySolver.part2(input));
+  console.log("Part 2:", formatResult(daySolver.part2(input)));
 } catch (error) {
   if (error instanceof Error && /not implemented/i.test(error.message)) {
     console.warn("Part 2 not implemented yet.");

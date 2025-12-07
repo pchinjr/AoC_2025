@@ -28,6 +28,9 @@ function isWithinRanges(value: number, ranges: Range[]): boolean {
 // Build every number formed by repeating a base digit-string multiple times.
 // Picture writing a block of digits like "123" over and over: 123123, 123123123, etc.
 // We cap at 10 digits because the puzzle inputs stay within safe JS integers.
+// This is a "generate the candidates" approach: instead of scanning every ID
+// in the ranges, we build the handful of interesting numbers (AA, AAA, ...)
+// and then ask whether each lands inside any range.
 function generateRepeatedNumbers(maxDigits: number, minRepeats = 2): number[] {
   const values = new Set<number>();
 

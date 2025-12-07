@@ -3,6 +3,7 @@ import type { Day } from "../types.ts";
 type Range = { start: number; end: number };
 
 // Parse input into two sections: ranges, then ingredient IDs.
+// This is a classic "two blocks separated by a blank line" format.
 function parseInput(input: string): { ranges: Range[]; ids: number[] } {
   const [rangeBlock, idBlock] = input.trim().split("\n\n");
   if (!rangeBlock || !idBlock) throw new Error("Input missing sections");
@@ -28,8 +29,10 @@ function parseInput(input: string): { ranges: Range[]; ids: number[] } {
   return { ranges, ids };
 }
 
-// Count how many IDs fall inside at least one range. With modest input sizes,
-// a straightforward scan works fine (no need for advanced interval structures).
+// Count how many IDs fall inside at least one range. Conceptually, this is
+// checking if a value is in any interval. With modest input sizes, a simple
+// loop is easiest to read (more advanced data structures like interval trees
+// or sweep-line aren't needed here).
 function countFresh(ranges: Range[], ids: number[]): number {
   return ids.reduce((fresh, id) => {
     const isFresh = ranges.some((r) => id >= r.start && id <= r.end);

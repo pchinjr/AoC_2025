@@ -21,9 +21,10 @@ function parseInput(input: string): Rotation[] {
     });
 }
 
-// Walk through the list of rotations and count how many times we land on 0
-// after finishing each rotation. We always keep the dial position between
-// 0-99 (mod 100) because the dial is a circle of 100 numbers.
+// Walk the dial through every rotation and count how many times we land on 0
+// after finishing a move. We treat the dial like numbers arranged on a circle,
+// so adding or subtracting wraps around with modulo arithmetic (think of a
+// 100-hour clock labeled 0-99).
 function simulateEndHits(rotations: Rotation[], start: number): number {
   const modulo = 100;
   let position = start;
@@ -39,12 +40,12 @@ function simulateEndHits(rotations: Rotation[], start: number): number {
   return hits;
 }
 
-// Count how many times we hear the "click" at 0 during the rotation itself,
-// not just at the end. Think of wrapping a number line into a circle: every
-// time we step over the point labeled 0, we count it. Instead of simulating
-// each click (which would be slow for large rotations), we do a tiny bit of
-// math to figure out how many full laps we make plus the first time we would
-// cross 0.
+// Count how many times we hear the "click" at 0 while the dial is moving,
+// not just when it stops. Imagine sliding a bead around a circular track: we
+// want to know how many laps past the zero marker we make. Brute-forcing every
+// click would be slow for big numbers, so we calculate:
+// - how far until the first time we would hit 0
+// - how many full 100-step laps fit in the remaining distance
 function simulateAllHits(rotations: Rotation[], start: number): number {
   const modulo = 100;
   let position = start;

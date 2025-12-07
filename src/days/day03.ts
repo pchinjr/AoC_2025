@@ -1,11 +1,14 @@
 import type { Day } from "../types.ts";
 
 // Pick the lexicographically largest subsequence of exactly `count` digits
-// while keeping the original order. This uses a "monotonic stack" trick:
-// imagine building the answer left-to-right and throwing away smaller digits
-// whenever a bigger one arrives (as long as we are allowed to drop digits).
-// It is greedy, but still safe because any smaller digit to the left would
-// always make the final number worse than a larger digit that appears later.
+// while keeping the original order. Think of it as keeping the "best" digits
+// and throwing away some others. A monotonic stack does this neatly:
+// - Walk left-to-right.
+// - While the current digit is bigger than the last saved digit and we still
+//   have drops left, pop the smaller digit (replace it with the bigger one).
+// - Push the current digit if we still need more digits.
+// This greedy strategy works because a later larger digit always makes the
+// overall number larger than an earlier smaller digit in the same position.
 function maxDigits(line: string, count: number): string {
   const digits = line.trim();
   const toDrop = digits.length - count;

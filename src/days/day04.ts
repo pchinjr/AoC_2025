@@ -34,8 +34,8 @@ function countAccessible(grid: string[]): number {
 }
 
 // Repeatedly remove accessible rolls. This is like peeling an onion layer by
-// layer (or topological sorting): each time we remove a roll, its neighbors
-// lose one connection, which might make them accessible next.
+// layer (or doing "degree peeling" on a graph): each time we remove a roll,
+// its neighbors lose one connection, which might make them accessible next.
 function removeAccessible(gridLines: string[]): number {
   const rows = gridLines.length;
   const cols = gridLines[0]?.length ?? 0;

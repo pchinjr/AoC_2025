@@ -21,6 +21,9 @@ function parseInput(input: string): Rotation[] {
     });
 }
 
+// Walk through the list of rotations and count how many times we land on 0
+// after finishing each rotation. We always keep the dial position between
+// 0-99 (mod 100) because the dial is a circle of 100 numbers.
 function simulateEndHits(rotations: Rotation[], start: number): number {
   const modulo = 100;
   let position = start;
@@ -35,6 +38,12 @@ function simulateEndHits(rotations: Rotation[], start: number): number {
   return hits;
 }
 
+// Count how many times we hear the "click" at 0 during the rotation itself,
+// not just at the end. Think of wrapping a number line into a circle: every
+// time we step over the point labeled 0, we count it. Instead of simulating
+// each click (which would be slow for large rotations), we do a tiny bit of
+// math to figure out how many full laps we make plus the first time we would
+// cross 0.
 function simulateAllHits(rotations: Rotation[], start: number): number {
   const modulo = 100;
   let position = start;
@@ -42,12 +51,15 @@ function simulateAllHits(rotations: Rotation[], start: number): number {
 
   for (const rotation of rotations) {
     const steps = rotation.steps;
+    // How far until we first reach 0 in this direction?
     const targetOffset = rotation.direction === "R"
       ? (modulo - (position % modulo)) % modulo
       : position % modulo;
+    // If we are already at 0, we only count hits when we actually move over it.
     const firstHit = targetOffset === 0 ? modulo : targetOffset;
 
     if (steps >= firstHit) {
+      // One hit for that first crossing, plus one for every full 100-step loop.
       hits += 1 + Math.floor((steps - firstHit) / modulo);
     }
 

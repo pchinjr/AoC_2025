@@ -19,10 +19,16 @@ function parseRanges(input: string): Range[] {
     });
 }
 
+// Check if a number is inside any of the given ranges. Ranges are small in
+// count, so a simple scan is fine (no need for interval trees here).
 function isWithinRanges(value: number, ranges: Range[]): boolean {
   return ranges.some((range) => value >= range.start && value <= range.end);
 }
 
+// An "invalid ID" is any number made by taking some digits and writing them
+// twice in a row (AA). Instead of scanning every number in the ranges, we
+// generate every possible AA number up to 10 digits (safe in JS number range),
+// then see if it falls inside any of the ranges.
 function sumInvalidIds(ranges: Range[]): number {
   let total = 0;
 

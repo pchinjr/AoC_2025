@@ -19,6 +19,7 @@ Deno.test("day04 part1 counts accessible rolls", () => {
   assertEquals(result, 13);
 });
 
-Deno.test("day04 part2 placeholder throws", () => {
-  assertThrows(() => day04.part2(sample), Error, "Part 2 not implemented yet.");
+Deno.test("day04 part2 removes rolls iteratively", () => {
+  const result = day04.part2(sample);
+  assertEquals(result, 43);
 });

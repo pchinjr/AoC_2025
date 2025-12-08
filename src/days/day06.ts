@@ -11,9 +11,13 @@ import type { Day } from "../types.ts";
 // Part 2 reading: right-to-left, each column acts like one digit; top row is
 // the most significant digit of that column's number. We still separate
 // problems by blank columns.
-function parseWorksheet(lines: string[]): { numbers: bigint[][]; ops: string[] } {
+function parseWorksheet(
+  lines: string[],
+): { numbers: bigint[][]; ops: string[] } {
   const rows = lines.length;
-  if (rows < 2) throw new Error("Expected at least one numbers row and one operator row");
+  if (rows < 2) {
+    throw new Error("Expected at least one numbers row and one operator row");
+  }
   const opRowIndex = rows - 1;
   const maxLen = Math.max(...lines.map((l) => l.length));
   const padded = lines.map((l) => l.padEnd(maxLen, " "));
@@ -65,7 +69,9 @@ function parseWorksheet(lines: string[]): { numbers: bigint[][]; ops: string[] }
     }
     const opChunk = padded[opRowIndex].slice(slice.start, slice.end + 1);
     const op = opChunk.includes("*") ? "*" : opChunk.includes("+") ? "+" : "";
-    if (!op) throw new Error(`Missing operator in slice ${slice.start}-${slice.end}`);
+    if (!op) {
+      throw new Error(`Missing operator in slice ${slice.start}-${slice.end}`);
+    }
     problems.push(nums);
     ops.push(op);
   }
@@ -99,7 +105,9 @@ function evaluateWorksheet(lines: string[]): bigint {
 // a vertical little number. A blank column still separates problems.
 function evaluateWorksheetReversed(lines: string[]): bigint {
   const rows = lines.length;
-  if (rows < 2) throw new Error("Expected at least one numbers row and one operator row");
+  if (rows < 2) {
+    throw new Error("Expected at least one numbers row and one operator row");
+  }
   const opRowIndex = rows - 1;
   const maxLen = Math.max(...lines.map((l) => l.length));
   const padded = lines.map((l) => l.padEnd(maxLen, " "));
@@ -155,7 +163,9 @@ function evaluateWorksheetReversed(lines: string[]): bigint {
 
     const opChunk = padded[opRowIndex].slice(slice.start, slice.end + 1);
     const op = opChunk.includes("*") ? "*" : opChunk.includes("+") ? "+" : "";
-    if (!op) throw new Error(`Missing operator in slice ${slice.start}-${slice.end}`);
+    if (!op) {
+      throw new Error(`Missing operator in slice ${slice.start}-${slice.end}`);
+    }
 
     const result = op === "+"
       ? numbers.reduce((sum, v) => sum + v, 0n)

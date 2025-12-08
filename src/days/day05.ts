@@ -63,7 +63,10 @@ function countFresh(ranges: Range[], ids: number[]): number {
 // - Add up (end - start + 1) for each merged range
 // BigInt keeps us safe from overflow when ranges are huge.
 function countCoveredIds(ranges: BigRange[]): bigint {
-  const sorted = [...ranges].sort((a, b) => (a.start < b.start ? -1 : a.start > b.start ? 1 : 0));
+  const sorted = [...ranges].sort((
+    a,
+    b,
+  ) => (a.start < b.start ? -1 : a.start > b.start ? 1 : 0));
   const merged: BigRange[] = [];
 
   for (const range of sorted) {

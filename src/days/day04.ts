@@ -1,5 +1,17 @@
 import type { Day } from "../types.ts";
 
+/*
+ * Day 04 paints a picture of cinnamon rolls on a grid. The CS ideas lurking
+ * here are all about grids-as-graphs:
+ * - Neighborhoods: every roll talks to its 8 surrounding cells (king moves).
+ * - Degree: how many neighbors a cell has. "Accessible" means degree < 4.
+ * - Layer peeling: repeatedly remove low-degree nodes; each removal can make
+ *   others drop below the threshold (similar to simplifying a network).
+ *
+ * Part 1 counts rolls with few neighbors. Part 2 keeps peeling those rolls off
+ * until nothing else qualifies, tallying how many got eaten along the way.
+ */
+
 // OFFSETS lists the 8 neighbor directions around a cell (king moves in chess).
 // Each pair is (deltaRow, deltaCol): e.g., [-1, 0] is one row up, same column.
 const OFFSETS = [
@@ -56,9 +68,9 @@ function countAccessible(grid: string[]): number {
   return accessible;
 }
 
-// Repeatedly remove accessible rolls. This is like peeling an onion layer by
-// layer (or doing "degree peeling" on a graph): each time we remove a roll,
-// its neighbors lose one connection, which might make them accessible next.
+// Repeatedly remove accessible rolls. This is "peel away the outer layer"
+// graph thinking: low-degree nodes disappear, which reduces neighbors' degree,
+// which may trigger more removals. A simple queue tracks the next rolls to eat.
 function removeAccessible(gridLines: string[]): number {
   const rows = gridLines.length;
   const cols = gridLines[0]?.length ?? 0;

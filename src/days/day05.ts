@@ -1,5 +1,17 @@
 import type { Day } from "../types.ts";
 
+/*
+ * Day 05 is a two-parter about ranges and counting how many IDs fall inside
+ * them. The CS fundamentals on display:
+ * - Interval membership: is value between start and end?
+ * - Interval merging: sort by start, then glue overlaps together.
+ * - BigInt: when counts can be huge, switch to arbitrary-precision integers.
+ *
+ * Part 1: check each ID against the list of ranges and count how many are
+ * "fresh" (inside a range). Part 2: merge all ranges and sum their lengths to
+ * learn how many unique IDs are covered overall.
+ */
+
 type Range = { start: number; end: number };
 type BigRange = { start: bigint; end: bigint };
 

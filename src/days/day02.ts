@@ -1,5 +1,19 @@
 import type { Day } from "../types.ts";
 
+/*
+ * Day 02 is about spotting suspicious IDs that look like a block of digits
+ * copy-pasted multiple times (think "123123" or "777777"). We’re working with
+ * ranges, which is a gateway into interval reasoning:
+ * - A range is just [start, end], inclusive.
+ * - To see if a value is covered, we ask "is start <= value <= end?"
+ * - When the range count is small, a plain loop beats heavy data structures.
+ *
+ * The plan:
+ * 1) Parse the ranges.
+ * 2) Generate the handful of numbers that match the "repeat this block" shape.
+ * 3) Keep the ones that fall inside any range and sum them.
+ */
+
 type Range = { start: number; end: number };
 
 function parseRanges(input: string): Range[] {
@@ -19,18 +33,18 @@ function parseRanges(input: string): Range[] {
     });
 }
 
-// Check if a number is inside any of the given ranges. Ranges are small in
-// count, so a simple scan is fine (no need for interval trees here).
+// Check if a number is inside any of the given ranges. With only a few ranges,
+// a simple scan (linear search) is the clearest solution—no need for interval
+// trees or binary search trees.
 function isWithinRanges(value: number, ranges: Range[]): boolean {
   return ranges.some((range) => value >= range.start && value <= range.end);
 }
 
 // Build every number formed by repeating a base digit-string multiple times.
-// Picture writing a block of digits like "123" over and over: 123123, 123123123, etc.
-// We cap at 10 digits because the puzzle inputs stay within safe JS integers.
-// This is a "generate the candidates" approach: instead of scanning every ID
-// in the ranges, we build the handful of interesting numbers (AA, AAA, ...)
-// and then ask whether each lands inside any range.
+// This is a classic "generate candidates, then test them" approach: instead of
+// walking every possible ID (too many), we manufacture only the interesting
+// shapes (AA, AAA, ABCABC, etc.). We cap at 10 digits so we stay in safe
+// integer territory for JavaScript.
 function generateRepeatedNumbers(maxDigits: number, minRepeats = 2): number[] {
   const values = new Set<number>();
 

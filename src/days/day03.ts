@@ -1,5 +1,17 @@
 import type { Day } from "../types.ts";
 
+/*
+ * Day 03 asks us to pluck out the strongest digits while keeping order. The
+ * CS building blocks hiding here are:
+ * - Greedy choice: prefer a later bigger digit over an earlier smaller one
+ *   because it makes the overall number larger.
+ * - Monotonic stack: a stack where we maintain digits in decreasing order by
+ *   popping weaker digits when a stronger one arrives (as long as drops remain).
+ *
+ * Reading this file top-to-bottom should feel like watching a sorting hat: we
+ * scan left-to-right, eject weaker picks, and end with the best-length number.
+ */
+
 // Pick the lexicographically largest subsequence of exactly `count` digits
 // while keeping the original order. Think of it as keeping the "best" digits
 // and throwing away some others. A monotonic stack does this neatly:
@@ -11,6 +23,7 @@ import type { Day } from "../types.ts";
 // overall number larger than an earlier smaller digit in the same position.
 function maxDigits(line: string, count: number): string {
   const digits = line.trim();
+  // drop budget = how many digits we can throw away to reach the target length.
   const toDrop = digits.length - count;
   if (toDrop < 0) throw new Error("Not enough digits in bank");
 

@@ -1,5 +1,18 @@
 import type { Day } from "../types.ts";
 
+/*
+ * Day 06 looks like a hand-written worksheet: digits stacked in rows with
+ * spaces between problems, and a final row of + or * operators. The puzzle is
+ * secretly about string slicing and coordinate systems:
+ * - We treat the page as a grid of characters.
+ * - Blank columns act like fence posts separating problems.
+ * - Parsing is about carving the grid into slices and reading the digits
+ *   either horizontally (part 1) or as vertical mini-numbers (part 2).
+ *
+ * This file keeps the narration front-and-center: find the slices, lift out
+ * numbers, apply the operator, sum the results.
+ */
+
 // The worksheet is four rows tall: many columns of digits/spaces on rows 0..2,
 // and a row of operators on the last line. Problems are separated by at least
 // one column that is all spaces across every row. Within a problem slice, each

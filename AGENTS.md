@@ -51,3 +51,18 @@
   heavyweight structures unless needed.
 - When BigInt outputs appear, rely on CLI formatting in `src/main.ts` to display
   without the trailing `n`.
+
+## Solution Writing Guidance
+
+- Write solvers as if you’re narrating to a curious reader: top-to-bottom flow,
+  blog-style comments that name the CS concepts (e.g., greedy choice, union–find,
+  interval merge, modular arithmetic) without heavy theory.
+- Favor plain language and small, purposeful comments that explain *why* an
+  approach works, not just what the code does. Avoid academic jargon; keep it
+  accessible to non-academics.
+- Keep code concise and readable; comments should clarify thinking, not bloat
+  the file. Prefer short paragraphs at logical boundaries over inline chatter.
+- Use consistent structure per day: parse input, core helpers, part1/part2
+  exports. Co-locate tests in `src/days/dayXX.test.ts` and add sample-based
+  assertions.
+- Default to TypeScript + Deno std libs; avoid dependencies unless necessary.

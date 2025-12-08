@@ -1,5 +1,18 @@
 import type { Day } from "../types.ts";
 
+/*
+ * Day 07 sends tachyon beams down a grid. The CS foundations here are:
+ * - Grid traversal as a frontier sweep: keep the active columns on a row, move
+ *   them one step, repeat. This is like a very simple breadth-first search
+ *   where each row is one "layer".
+ * - Branching: splitters spawn two beams; merging: beams in the same column
+ *   coalesce back into one.
+ * - Counting paths: in part 2 we count how many timelines (paths) escape.
+ *
+ * The narrative reads like a flow-of-water simulation, but under the hood
+ * we're just moving sets and maps of column indices row by row.
+ */
+
 type Point = { r: number; c: number };
 
 // Day 07: Tachyon beams move downward from S. A splitter ^ stops the incoming

@@ -1,5 +1,16 @@
 import type { Day } from "../types.ts";
 
+/*
+ * Day 01 is a dial-turning story that sneaks in two core CS ideas:
+ * - Modular arithmetic (numbers that wrap like a 0-99 clock face).
+ * - State machines (we keep a "current position" and update it for each step).
+ *
+ * We start at position 50 on a circular dial labeled 0..99. Each instruction
+ * says turn Left or Right by some number of ticks. Part 1 counts how many
+ * times we stop exactly on 0. Part 2 counts every time we *pass* 0 mid-move,
+ * which is like asking "how many laps did we make around the circle?"
+ */
+
 type Rotation = {
   direction: "L" | "R";
   steps: number;
@@ -22,9 +33,9 @@ function parseInput(input: string): Rotation[] {
 }
 
 // Walk the dial through every rotation and count how many times we land on 0
-// after finishing a move. We treat the dial like numbers arranged on a circle,
-// so adding or subtracting wraps around with modulo arithmetic (think of a
-// 100-hour clock labeled 0-99).
+// after finishing a move. This is straight modular arithmetic: add or subtract
+// then wrap into the 0-99 range with `%`. Wrapping twice ((x % m + m) % m)
+// protects us from negative numbers when we spin left.
 function simulateEndHits(rotations: Rotation[], start: number): number {
   const modulo = 100;
   let position = start;
@@ -40,12 +51,10 @@ function simulateEndHits(rotations: Rotation[], start: number): number {
   return hits;
 }
 
-// Count how many times we hear the "click" at 0 while the dial is moving,
-// not just when it stops. Imagine sliding a bead around a circular track: we
-// want to know how many laps past the zero marker we make. Brute-forcing every
-// click would be slow for big numbers, so we calculate:
-// - how far until the first time we would hit 0
-// - how many full 100-step laps fit in the remaining distance
+// Count how many times we hear the "click" at 0 while the dial is moving. This
+// is the "travel distance" interpretation: every 100 steps is one full lap,
+// plus maybe an early hit before the laps start. We avoid simulating each tick
+// (which would be O(steps)) by doing math on the distance to the next zero.
 function simulateAllHits(rotations: Rotation[], start: number): number {
   const modulo = 100;
   let position = start;
@@ -53,7 +62,7 @@ function simulateAllHits(rotations: Rotation[], start: number): number {
 
   for (const rotation of rotations) {
     const steps = rotation.steps;
-    // How far until we first reach 0 in this direction?
+    // Distance to the first 0 if we move in this direction.
     const targetOffset = rotation.direction === "R"
       ? (modulo - (position % modulo)) % modulo
       : position % modulo;

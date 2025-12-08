@@ -1,8 +1,8 @@
 import type { Day } from "../types.ts";
 
 /*
- * Day 04 paints a picture of cinnamon rolls on a grid. The CS ideas lurking
- * here are all about grids-as-graphs:
+ * Day 04 drops us in the printing department surrounded by huge rolls of paper
+ * (@) on a grid. The CS ideas lurking here are all about grids-as-graphs:
  * - Neighborhoods: every roll talks to its 8 surrounding cells (king moves).
  * - Degree: how many neighbors a cell has. "Accessible" means degree < 4.
  * - Layer peeling: repeatedly remove low-degree nodes; each removal can make
@@ -25,9 +25,10 @@ const OFFSETS = [
   [1, 1],
 ];
 
-// Think of the grid as an adjacency problem: each roll has up to 8 neighbors
-// (like a king moving in chess). A roll is "accessible" if it has fewer than
-// 4 neighbor rolls. We simply count how many rolls satisfy that rule.
+// Think of the grid as an adjacency problem: each roll of paper has up to 8
+// neighbors (like a king moving in chess). A roll is "accessible" if it has
+// fewer than 4 neighbor rolls. We simply count how many rolls satisfy that
+// rule.
 function countAccessible(grid: string[]): number {
   // rows is the number of lines in the grid (e.g., 3 for ["@..", ".@@", "..@"])
   const rows = grid.length;
@@ -68,9 +69,10 @@ function countAccessible(grid: string[]): number {
   return accessible;
 }
 
-// Repeatedly remove accessible rolls. This is "peel away the outer layer"
-// graph thinking: low-degree nodes disappear, which reduces neighbors' degree,
-// which may trigger more removals. A simple queue tracks the next rolls to eat.
+// Repeatedly remove accessible rolls of paper. This is "peel away the outer
+// layer" graph thinking: low-degree nodes disappear, which reduces neighbors'
+// degree, which may trigger more removals. A simple queue tracks the next rolls
+// to remove.
 function removeAccessible(gridLines: string[]): number {
   const rows = gridLines.length;
   const cols = gridLines[0]?.length ?? 0;

@@ -64,3 +64,5 @@ Bootstrapped workspace for solving Advent of Code 2025 puzzles with Deno.
   (DP over rows/columns with splitting).
 - Day 08: all-pairs 3D distances sorted shortest-first; disjoint-set unions to
   grow circuits and locate the final connecting edge.
+- Day 09: rectangle search over lattice points; scanline filling of an
+  orthogonal polygon with interval spans to validate green-only interiors.

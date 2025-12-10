@@ -45,6 +45,16 @@ function isWithinRanges(value: number, ranges: Range[]): boolean {
 // walking every possible ID (too many), we manufacture only the interesting
 // shapes (AA, AAA, ABCABC, etc.). We cap at 10 digits so we stay in safe
 // integer territory for JavaScript.
+//
+// How it works, step by step:
+// - Pick a base length (baseLen). That length times the repeat count must stay
+//   under maxDigits so we don't grow too long.
+// - Generate every base chunk of that length without leading zeros
+//   (prefix runs from 10^(baseLen-1) to 10^(baseLen)-1).
+// - Repeat that chunk 2..maxRepeats times to form the candidate string.
+// - Stop if repeating would overshoot maxDigits.
+// Using a Set deduplicates any accidental repeats that arise from different
+// (baseLen, repeat) combinations producing the same number.
 function generateRepeatedNumbers(maxDigits: number, minRepeats = 2): number[] {
   const values = new Set<number>();
 

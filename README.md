@@ -66,3 +66,5 @@ Bootstrapped workspace for solving Advent of Code 2025 puzzles with Deno.
   grow circuits and locate the final connecting edge.
 - Day 09: rectangle search over lattice points; scanline filling of an
   orthogonal polygon with interval spans to validate green-only interiors.
+- Day 10: toggle puzzles as linear systems over GF(2); Gaussian elimination to
+  find a solution and nullspace enumeration to minimize button presses.

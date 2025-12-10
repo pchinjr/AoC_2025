@@ -7,6 +7,7 @@ import day06 from "./day06.ts";
 import day07 from "./day07.ts";
 import day08 from "./day08.ts";
 import day09 from "./day09.ts";
+import day10 from "./day10.ts";
 import type { Day } from "../types.ts";
 
 const days: Record<number, Day> = {
@@ -19,6 +20,7 @@ const days: Record<number, Day> = {
   7: day07,
   8: day08,
   9: day09,
+  10: day10,
 };
 
 export function getDay(day: number): Day | undefined {

@@ -68,3 +68,6 @@ Bootstrapped workspace for solving Advent of Code 2025 puzzles with Deno.
   orthogonal polygon with interval spans to validate green-only interiors.
 - Day 10: toggle puzzles as linear systems over GF(2); Gaussian elimination to
   find a solution and nullspace enumeration to minimize button presses.
+- Day 11: path counting in a directed graph; memoized DFS over a DAG with
+  BigInt for potentially huge path counts. Part 2 multiplies subpath counts to
+  force visits through dac and fft in either order.
